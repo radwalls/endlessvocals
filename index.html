@@ -1431,6 +1431,41 @@
     </div>
 
     <script>
+    // Older iOS WebKit can still zoom on a double tap despite touch-action.
+    // Suppress only a repeated stationary tap, never a scroll or a pinch.
+    if (navigator.maxTouchPoints > 0 && typeof window.GestureEvent === 'function') {
+        let startTap = null;
+        let lastTap = null;
+        const tapControl = 'a, button, input, textarea, select, label, [contenteditable]';
+        document.addEventListener('touchstart', event => {
+            startTap = event.touches.length === 1 ? event.touches[0] : null;
+            if (!startTap) lastTap = null;
+        }, { passive: true });
+        document.addEventListener('touchcancel', () => {
+            startTap = lastTap = null;
+        }, { passive: true });
+        document.addEventListener('touchend', event => {
+            const touch = event.changedTouches[0];
+            if (!startTap || event.touches.length || event.changedTouches.length !== 1 ||
+                touch.identifier !== startTap.identifier ||
+                Math.hypot(touch.clientX - startTap.clientX, touch.clientY - startTap.clientY) > 10) {
+                startTap = lastTap = null;
+                return;
+            }
+            startTap = null;
+            const control = event.target.closest?.(tapControl) || null;
+            const tap = { x: touch.clientX, y: touch.clientY, time: event.timeStamp, control };
+            if (lastTap && tap.time - lastTap.time < 350 &&
+                Math.hypot(tap.x - lastTap.x, tap.y - lastTap.y) < 28 &&
+                (!control || control === lastTap.control) && event.cancelable) {
+                event.preventDefault();
+                lastTap = null;
+            } else {
+                lastTap = tap;
+            }
+        }, { passive: false });
+    }
+
     const body = document.body;
     // Values match AppAccentChoice in the app. A visit starts with a random
     // color, while an explicit choice lasts through that browser session.
