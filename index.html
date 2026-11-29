@@ -1121,16 +1121,10 @@
         .bootcamp-preview { margin: 40px 0; padding: clamp(24px, 4vw, 48px); border-radius: 24px; background: var(--surface); border: 1px solid var(--surface-border); }
         .bootcamp-preview h2 { font-size: clamp(30px, 4vw, 50px); letter-spacing: -.04em; line-height: 1.08; max-width: 18ch; margin: 10px 0 16px; }
         .bootcamp-preview > p { max-width: 65ch; color: var(--muted); line-height: 1.7; }
-        .bootcamp-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 26px 0; }
-        .bootcamp-step { padding: 20px; background: var(--surface-soft); border: 1px solid var(--surface-border); border-radius: 16px; }
-        .bootcamp-step strong { display: block; margin-bottom: 8px; font-size: 18px; }
-        .bootcamp-step p { margin: 0; color: var(--muted); line-height: 1.6; }
         .bootcamp-note { font-size: 14px; }
         .membership-label { display: inline-block; margin: 28px 0 0; color: var(--accent); font-weight: 800; font-size: 14px; letter-spacing: .11em; text-transform: uppercase; }
-        .school-preview { padding: clamp(22px, 5vw, 46px); margin: clamp(24px, 4vw, 40px) 0 36px; border: 1px solid var(--surface-border); border-radius: 18px; background: var(--surface); }
-        .school-preview h2 { font-size: clamp(28px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035em; margin: 0 0 12px; }
-        .school-preview > p { max-width: 66ch; color: var(--muted); line-height: 1.65; }
-        .school-preview > :last-child { margin-bottom: 0; }
+        .training-note { max-width: 62ch; margin: 24px auto; color: var(--muted); font-size: 1rem; line-height: 1.6; text-align: center; }
+        .training-note a { color: var(--fg); text-decoration: underline; text-underline-offset: .18em; }
         .membership-intro { max-width: 66ch; color: var(--muted); line-height: 1.65; }
         .membership-divider { height: 1px; background: var(--surface-border); margin: 32px 0 4px; }
         .vst-story { position: relative; overflow: hidden; margin: 40px 0; padding: clamp(30px, 6vw, 72px); border: 1px solid var(--surface-border); border-radius: 26px; background: radial-gradient(circle at 90% 10%, rgba(167,72,255,.19), transparent 38%), var(--surface); }
@@ -1173,10 +1167,6 @@
         .btn { border-radius: 10px; padding: 14px 19px; }
         .bootcamp-preview { background: transparent; border: 0; border-top: 1px solid var(--surface-border); border-radius: 0; padding: clamp(36px, 5vw, 58px) 0; margin: 0; }
         .bootcamp-preview h2 { max-width: 20ch; }
-        .bootcamp-steps { gap: 0; border-top: 1px solid var(--surface-border); border-bottom: 1px solid var(--surface-border); }
-        .bootcamp-step { background: transparent; border: 0; border-radius: 0; padding: 24px 22px 24px 0; }
-        .bootcamp-steps .bootcamp-step + .bootcamp-step { border-left: 1px solid var(--surface-border); padding-left: 22px; }
-        .bootcamp-step strong { font-size: 17px; }
         .membership-divider { display: none; }
         .vst-story { border-radius: 16px; }
         .mic-sprinkle { display: none !important; }
@@ -1190,7 +1180,7 @@
         .ryan-photos img { display: block; width: 100%; height: clamp(220px, 35vw, 410px); object-fit: cover; object-position: 50% 38%; }
         .ryan-photos figure::after { content: ""; position: absolute; inset: 0; background: var(--vst-color, #9433e0); mix-blend-mode: color; opacity: .9; pointer-events: none; transition: background-color .5s ease; }
         @media (prefers-reduced-motion: reduce) { .ryan-photos figure::after { transition: none; } }
-        @media (max-width: 700px) { .hero-intro { grid-template-columns: minmax(0, 1fr); } .bootcamp-steps .bootcamp-step + .bootcamp-step { border-left: 0; border-top: 1px solid var(--surface-border); padding-left: 0; } .bootcamp-step { padding-right: 0; } }
+        @media (max-width: 700px) { .hero-intro { grid-template-columns: minmax(0, 1fr); } }
         @media (min-width: 901px) { .coach-card.standby { margin-top: 28px; } }
         .motion-ready .reveal-on-scroll { opacity: 0; transform: translateY(28px); transition: opacity .85s cubic-bezier(.22,1,.36,1), transform .85s cubic-bezier(.22,1,.36,1); }
         .motion-ready .reveal-on-scroll.is-visible { opacity: 1; transform: none; }
@@ -1247,7 +1237,7 @@
         .btn { transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
         .btn:hover { transform: translateY(-2px); }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .motion-ready .reveal-on-scroll { opacity: 1; transform: none; transition: none; } .btn { transition: none; } .btn:hover { transform: none; } }
-        @media (max-width: 700px) { .bootcamp-steps { grid-template-columns: 1fr; } .hero-intro .campaign-poster { transform: none; } }
+        @media (max-width: 700px) { .hero-intro .campaign-poster { transform: none; } }
 
         @media (max-width: 880px) {
             .masthead {
@@ -1308,7 +1298,6 @@
             <div class="masthead-right">
                 <nav aria-label="Site navigation">
                     <a href="#bootcamp">VST Bootcamp</a>
-                    <a href="#vst-school">VST School</a>
                     <a href="scream-center.html">Scream Center</a>
                     <a href="faq.html">FAQ</a>
                     <a href="#coaches">Coaches</a>
@@ -1461,17 +1450,7 @@
             </div>
         </section>
 
-        <section class="school-preview" id="vst-school" aria-labelledby="vst-school-title">
-            <h2 id="vst-school-title">The VST School</h2>
-            <p>After this bootcamp, we’ll move Endless Vocals training into the Vocal Strength Trainer app. We’re still working on the school, but here’s what we have planned.</p>
-            <div class="bootcamp-steps">
-                <article class="bootcamp-step"><strong>Monthly clinics and hangouts</strong><p>One clinic or bootcamp each month, plus hangouts where you can ask questions and work with other singers.</p></article>
-                <article class="bootcamp-step"><strong>A free 30-minute consultation</strong><p>Tell us what you’re working on, and we’ll build you a practice session you can open in Saved Sessions.</p></article>
-                <article class="bootcamp-step"><strong>Community chat</strong><p>Ask questions, share recordings, and talk practice with other singers.</p></article>
-            </div>
-            <p>The school isn’t open yet. To learn VST with Coach Ryan now, <a href="#bootcamp" style="text-decoration:underline">sign up for this bootcamp</a>.</p>
-            <p>The Android beta is available for testing while we work to bring it up to date.</p>
-        </section>
+        <p class="training-note" id="vst-school">After this bootcamp, we’re moving Endless Vocals training into the VST app. For now, <a href="https://ko-fi.com/EndlessVocals" target="_blank" rel="noopener">sign up on Ko-fi</a> and join Coach Ryan on Discord for this bootcamp.</p>
 
         <div class="back-to-top">
             <a class="btn btn-primary" href="#top" aria-label="Back to the top of the page">Back to the top</a>
@@ -1634,7 +1613,7 @@
     // Progressive enhancement: the content stays visible without JavaScript,
     // IntersectionObserver, or when reduced motion is requested.
     if ('IntersectionObserver' in window && !reduceMotion.matches) {
-        const sections = document.querySelectorAll('.bootcamp-preview, .school-preview, .vst-story, .thank-you-card, .clinic-progress, .video-section, .program-grid, .app-showcase, .coaches');
+        const sections = document.querySelectorAll('.bootcamp-preview, .vst-story, .thank-you-card, .clinic-progress, .video-section, .program-grid, .app-showcase, .coaches');
         const observer = new IntersectionObserver((entries, activeObserver) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
