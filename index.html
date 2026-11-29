@@ -1532,7 +1532,7 @@
         body.style.setProperty('--vst-color', colors[0]);
         body.style.setProperty('--vst-deep', colors[1]);
         colorwayList.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.colorway === selected[0])));
-        colorwayStatus.textContent = `${selected[0]} selected${selected[0] === 'Dice Mix' ? ' · select again to remix' : ''}`;
+        colorwayStatus.textContent = selected[0];
     }
     if (colorwayList && colorwayStatus) {
         vstColorways.forEach(([name, color, deep]) => {
