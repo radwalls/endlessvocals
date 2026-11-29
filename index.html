@@ -1199,6 +1199,43 @@
         @media (min-width: 901px) { .coach-card.standby { margin-top: 28px; } }
         .motion-ready .reveal-on-scroll { opacity: 0; transform: translateY(28px); transition: opacity .85s cubic-bezier(.22,1,.36,1), transform .85s cubic-bezier(.22,1,.36,1); }
         .motion-ready .reveal-on-scroll.is-visible { opacity: 1; transform: none; }
+
+        .section-tape {
+            display: flex;
+            align-items: stretch;
+            overflow: hidden;
+            max-width: min(100%, 52rem);
+            margin: 0 0 14px;
+            border-block: 1px solid var(--surface-border);
+            background: var(--surface);
+            font: 600 .8125rem/1.35 ui-monospace, monospace;
+            letter-spacing: .045em;
+            text-transform: uppercase;
+        }
+        .section-tape__label {
+            display: grid;
+            place-items: center;
+            flex: none;
+            padding: 8px 10px;
+            border-inline-end: 1px solid var(--surface-border);
+            color: var(--accent);
+            background: var(--surface-strong);
+        }
+        .section-tape__window {
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+            mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+        }
+        .section-tape__track { display: flex; width: max-content; color: var(--muted); white-space: nowrap; }
+        .section-tape__track span { padding: 8px 12px; }
+        .section-tape__track span + span { border-inline-start: 1px solid var(--surface-border); }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .section-tape.is-running .section-tape__track { animation: tape-feed 4s cubic-bezier(.22,.7,.25,1) both; }
+            @keyframes tape-feed { from { transform: translateX(-22%); } to { transform: translateX(0); } }
+        }
+
         .btn { transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
         .btn:hover { transform: translateY(-2px); }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .motion-ready .reveal-on-scroll { opacity: 1; transform: none; transition: none; } .btn { transition: none; } .btn:hover { transform: none; } }
@@ -1309,8 +1346,13 @@
             </div>
 
             <section class="bootcamp-preview" id="bootcamp" aria-labelledby="bootcamp-title">
-                <span class="month-label">Up next · VST Bootcamp</span>
-                <h2 id="bootcamp-title">Build a practice schedule you’ll actually use.</h2>
+                <div class="section-tape" aria-hidden="true">
+                    <span class="section-tape__label">VST Bootcamp</span>
+                    <div class="section-tape__window"><div class="section-tape__track">
+                        <span>Warm-up</span><span>ISO exercises</span><span>Song work</span><span>Build a routine</span><span>Warm-up</span><span>ISO exercises</span><span>Song work</span><span>Build a routine</span>
+                    </div></div>
+                </div>
+                <h2 id="bootcamp-title">Build your VST routine.</h2>
                 <p>We’ll put together your warm-up, choose exercises for your voice, and work on a song you want to sing. You’ll leave with a routine you can use right away.</p>
                 <p>After three Endless Vocals bootcamps, this is our first focused on VST and your last chance to join a bootcamp in our current Discord format.</p>
                 <div class="cta-row" role="group" aria-label="Bootcamp membership and community">
@@ -1334,7 +1376,12 @@
             </section>
 
             <section class="vst-story" aria-labelledby="vst-story-title">
-                <span class="month-label">A note from Coach Ryan</span>
+                <div class="section-tape" aria-hidden="true">
+                    <span class="section-tape__label">Coach Ryan</span>
+                    <div class="section-tape__window"><div class="section-tape__track">
+                        <span>Tuned XD</span><span>Jaime Vendera</span><span>The ISO Method</span><span>Vocal Strength Trainer</span><span>Tuned XD</span><span>Jaime Vendera</span><span>The ISO Method</span><span>Vocal Strength Trainer</span>
+                    </div></div>
+                </div>
                 <h2 id="vst-story-title">How VST began.</h2>
                 <p>VST began with Tuned XD, Jaime Vendera’s original app. Its pitch wheel, scales, two-track recorder, and glass-shattering game helped me discover my voice through his detailed exercises. But Jaime always had a bigger vision for the way singers could practice.</p>
                 <p>After years of studying his method and working alongside him on projects including Angel Fire East and Timestamped, I understood the training he wanted to bring to life. Jaime’s ear and vision are exceptional, and I’m proud to call him my mentor and friend.</p>
@@ -1344,8 +1391,13 @@
 
 
             <section class="app-showcase" aria-labelledby="app-showcase-title">
-                <span class="month-label">Meet Vocal Strength Trainer</span>
-                <h2 id="app-showcase-title">Your practice. Guided.</h2>
+                <div class="section-tape" aria-hidden="true">
+                    <span class="section-tape__label">Inside VST</span>
+                    <div class="section-tape__window"><div class="section-tape__track">
+                        <span>Live tuner</span><span>Scale Generator</span><span>Build My Session</span><span>Practice Log</span><span>Live tuner</span><span>Scale Generator</span><span>Build My Session</span><span>Practice Log</span>
+                    </div></div>
+                </div>
+                <h2 id="app-showcase-title">Inside Vocal Strength Trainer.</h2>
                 <p>Vocal Strength Trainer brings live pitch, piano, custom scales, practice building, tempo tools, breathing support, and a practice log into one place. Build your routine around the way you sing.</p>
                 <div class="app-gallery" aria-label="Vocal Strength Trainer preview screens">
                     <img class="featured" src="images/vst-whole-workout.jpg" alt="Vocal Strength Trainer showing practice, metronome, and pitch challenge screens" loading="lazy">
@@ -1527,6 +1579,14 @@
             });
         }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
         sections.forEach(section => { section.classList.add('reveal-on-scroll'); observer.observe(section); });
+        const tapeObserver = new IntersectionObserver((entries, activeObserver) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                entry.target.classList.add('is-running');
+                activeObserver.unobserve(entry.target);
+            });
+        }, { threshold: 0.5 });
+        document.querySelectorAll('.section-tape').forEach(tape => tapeObserver.observe(tape));
         document.documentElement.classList.add('motion-ready');
     }
     const yearEl = document.getElementById('year');
