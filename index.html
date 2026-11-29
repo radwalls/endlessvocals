@@ -1132,8 +1132,8 @@
         .bootcamp-step p { margin: 0; color: var(--muted); line-height: 1.6; }
         .bootcamp-note { font-size: 14px; }
         .membership-label { display: inline-block; margin: 28px 0 0; color: var(--accent); font-weight: 800; font-size: 14px; letter-spacing: .11em; text-transform: uppercase; }
-        .school-preview { padding: clamp(22px, 5vw, 46px); margin: 0 0 36px; border: 1px solid var(--surface-border); border-radius: 18px; background: var(--surface); }
-        .school-preview h2 { font-size: clamp(28px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035em; margin: 12px 0; }
+        .school-preview { padding: clamp(22px, 5vw, 46px); margin: clamp(24px, 4vw, 40px) 0 36px; border: 1px solid var(--surface-border); border-radius: 18px; background: var(--surface); }
+        .school-preview h2 { font-size: clamp(28px, 4vw, 46px); line-height: 1.08; letter-spacing: -.035em; margin: 0 0 12px; }
         .school-preview > p { max-width: 66ch; color: var(--muted); line-height: 1.65; }
         .school-preview > :last-child { margin-bottom: 0; }
         .membership-intro { max-width: 66ch; color: var(--muted); line-height: 1.65; }
@@ -1375,19 +1375,6 @@
                 <p class="bootcamp-note">Dates and the full bootcamp schedule will be shared when confirmed. See Ko-fi for current membership pricing.</p>
             </section>
 
-            <section class="school-preview" id="vst-school" aria-labelledby="vst-school-title">
-                <span class="month-label">After the bootcamp · In development</span>
-                <h2 id="vst-school-title">The VST School</h2>
-                <p>After this bootcamp, Endless Vocals training is moving into the Vocal Strength Trainer app. Here’s what we’re building for the school:</p>
-                <div class="bootcamp-steps">
-                    <article class="bootcamp-step"><strong>Monthly clinics and hangouts</strong><p>One clinic or bootcamp each month, plus hangouts where you can ask questions and work with other singers.</p></article>
-                    <article class="bootcamp-step"><strong>A free 30-minute consultation</strong><p>Meet with us to talk through your goals and build a personalized practice session you can open in VST’s Saved Sessions.</p></article>
-                    <article class="bootcamp-step"><strong>A place to connect</strong><p>We’re planning a community space for VST users to share progress, ask questions, and talk with other singers.</p></article>
-                </div>
-                <p><strong>You don’t have to wait for the school.</strong> If you want Coach Ryan to walk you through VST and help you build your routine, <a href="#bootcamp" style="text-decoration:underline">join this bootcamp</a>. Signups are open now; in-app enrollment isn’t open yet.</p>
-                <p>The Android beta is available for testing while we work to bring it up to date.</p>
-            </section>
-
             <section class="vst-story" aria-labelledby="vst-story-title">
                 <div class="section-tape" aria-hidden="true">
                     <span class="section-tape__label">Coach Ryan</span>
@@ -1477,6 +1464,18 @@
                     <div class="coach-gallery"><img class="coach-photo" src="images/coaches/tiago-costa.png" alt="Photo of Tiago Costa" loading="lazy"></div>
                 </article>
             </div>
+        </section>
+
+        <section class="school-preview" id="vst-school" aria-labelledby="vst-school-title">
+            <h2 id="vst-school-title">The VST School</h2>
+            <p>After this bootcamp, we’ll move Endless Vocals training into the Vocal Strength Trainer app. We’re still working on the school, but here’s what we have planned.</p>
+            <div class="bootcamp-steps">
+                <article class="bootcamp-step"><strong>Monthly clinics and hangouts</strong><p>One clinic or bootcamp each month, plus hangouts where you can ask questions and work with other singers.</p></article>
+                <article class="bootcamp-step"><strong>A free 30-minute consultation</strong><p>Tell us what you’re working on, and we’ll build you a practice session you can open in Saved Sessions.</p></article>
+                <article class="bootcamp-step"><strong>Community chat</strong><p>Ask questions, share recordings, and talk practice with other singers.</p></article>
+            </div>
+            <p>The school isn’t open yet. To learn VST with Coach Ryan now, <a href="#bootcamp" style="text-decoration:underline">sign up for this bootcamp</a>.</p>
+            <p>The Android beta is available for testing while we work to bring it up to date.</p>
         </section>
 
         <div class="back-to-top">
