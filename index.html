@@ -1205,6 +1205,8 @@
             align-items: stretch;
             overflow-x: auto;
             overflow-y: hidden;
+            overscroll-behavior-x: none;
+            clip-path: inset(0);
             scrollbar-width: none;
             scroll-behavior: auto;
             touch-action: manipulation;
@@ -1227,6 +1229,8 @@
             border-inline-end: 1px solid var(--surface-border);
             color: var(--accent);
             background: var(--surface-strong);
+            /* Cover the fractional-pixel seam at the sticky edge in WebKit. */
+            box-shadow: -2px 0 0 var(--surface-strong);
         }
         .section-tape__window {
             flex: none;
