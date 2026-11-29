@@ -1203,8 +1203,11 @@
         .section-tape {
             display: flex;
             align-items: stretch;
-            overflow: hidden;
-            overflow: clip;
+            overflow-x: auto;
+            overflow-y: hidden;
+            scrollbar-width: none;
+            scroll-behavior: auto;
+            touch-action: manipulation;
             max-width: min(100%, 52rem);
             margin: 0 0 14px;
             border-block: 1px solid var(--surface-border);
@@ -1214,6 +1217,9 @@
             text-transform: uppercase;
         }
         .section-tape__label {
+            position: sticky;
+            inset-inline-start: 0;
+            z-index: 1;
             display: grid;
             place-items: center;
             flex: none;
@@ -1223,18 +1229,16 @@
             background: var(--surface-strong);
         }
         .section-tape__window {
-            flex: 1;
-            min-width: 0;
-            overflow: hidden;
-            overflow: clip;
-            mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
+            flex: none;
+            width: max-content;
         }
+        .section-tape::-webkit-scrollbar { display: none; }
         .section-tape__track, .section-tape__cycle { display: flex; width: max-content; color: var(--muted); white-space: nowrap; }
-        .section-tape__track { transform: translateX(var(--tape-position, 0px)); }
         .section-tape__track span { padding: 8px 12px; border-inline-end: 1px solid var(--surface-border); }
-        .section-tape.is-draggable, .section-tape.is-draggable .section-tape__window { touch-action: pan-y pinch-zoom; }
-        .section-tape.is-draggable { user-select: none; cursor: grab; }
-        .section-tape.is-dragging { cursor: grabbing; }
+        @media (pointer: fine) {
+            .section-tape { user-select: none; cursor: grab; }
+            .section-tape.is-dragging { cursor: grabbing; }
+        }
 
         @media (prefers-reduced-motion: no-preference) {
             .section-tape.is-running .section-tape__track { animation: tape-feed 4s cubic-bezier(.22,.7,.25,1) both; }
@@ -1573,59 +1577,58 @@
     }
     const sectionTapes = document.querySelectorAll('.section-tape');
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if ('PointerEvent' in window) sectionTapes.forEach(tape => {
+    sectionTapes.forEach(tape => {
         const track = tape.querySelector('.section-tape__track');
         const cycle = track.firstElementChild;
-        track.append(cycle.cloneNode(true), cycle.cloneNode(true));
-        tape.classList.add('is-draggable');
+        for (let i = 0; i < 6; i++) track.append(cycle.cloneNode(true));
+        const period = cycle.getBoundingClientRect().width;
+        const middle = 3 * period;
+        tape.scrollLeft = middle;
 
-        let drag, frame, position = 0;
-        const paint = value => {
-            const width = cycle.getBoundingClientRect().width;
-            if (!width) return;
-            position = ((value % width) + width) % width;
-            track.style.setProperty('--tape-position', `${position ? position - width : 0}px`);
+        const stopIntro = () => {
+            tape.classList.remove('is-running');
+            tape.classList.add('has-interacted');
         };
+        // Leave touch and trackpad gestures to the browser, including momentum.
+        let fingerDown = false, settleTimer, mouse;
+        const settle = () => {
+            clearTimeout(settleTimer);
+            if (fingerDown || mouse || !period) return;
+            settleTimer = setTimeout(() => {
+                const x = tape.scrollLeft;
+                if (x < period || x > 5 * period) {
+                    tape.scrollLeft = middle + ((x % period) + period) % period;
+                }
+            }, 160);
+        };
+        tape.addEventListener('touchstart', () => {
+            fingerDown = true;
+            clearTimeout(settleTimer);
+            stopIntro();
+        }, { passive: true });
+        const releaseTouch = event => { fingerDown = event.touches.length !== 0; settle(); };
+        tape.addEventListener('touchend', releaseTouch, { passive: true });
+        tape.addEventListener('touchcancel', releaseTouch, { passive: true });
+        tape.addEventListener('wheel', stopIntro, { passive: true });
+        tape.addEventListener('scroll', settle, { passive: true });
+
+        // Mouse drag is optional; it never captures a finger or blocks native scrolling.
         tape.addEventListener('pointerdown', event => {
-            if (!event.isPrimary || event.button !== 0) return;
-            cancelAnimationFrame(frame);
-            drag = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, time: event.timeStamp, speed: 0, active: false };
+            if (event.pointerType !== 'mouse' || event.button !== 0) return;
+            stopIntro();
+            clearTimeout(settleTimer);
+            mouse = { id: event.pointerId, x: event.clientX, left: tape.scrollLeft };
             tape.setPointerCapture(event.pointerId);
+            tape.classList.add('is-dragging');
         });
         tape.addEventListener('pointermove', event => {
-            if (drag?.id !== event.pointerId) return;
-            const dx = event.clientX - drag.x;
-            const dy = event.clientY - drag.y;
-            if (!drag.active) {
-                if (Math.abs(dy) >= 7 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }
-                if (Math.abs(dx) < 7) return;
-                const transform = getComputedStyle(track).transform;
-                drag.base = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
-                drag.active = true;
-                tape.classList.remove('is-running');
-                tape.classList.add('has-interacted', 'is-dragging');
-            }
-            drag.speed = (event.clientX - drag.lastX) / Math.max(1, event.timeStamp - drag.time);
-            drag.lastX = event.clientX;
-            drag.time = event.timeStamp;
-            paint(drag.base + dx);
+            if (mouse?.id === event.pointerId) tape.scrollLeft = mouse.left + mouse.x - event.clientX;
         });
         const endDrag = event => {
-            if (drag?.id !== event.pointerId) return;
-            const motion = drag;
-            drag = null;
+            if (mouse?.id !== event.pointerId) return;
+            mouse = null;
             tape.classList.remove('is-dragging');
-            if (!motion.active || event.type !== 'pointerup' || reduceMotion.matches || event.timeStamp - motion.time > 80) return;
-            const speed = Math.max(-1.4, Math.min(1.4, motion.speed));
-            const base = position;
-            let start;
-            const coast = time => {
-                start ??= time;
-                const progress = Math.min((time - start) / 380, 1);
-                paint(base + speed * 125 * (1 - (1 - progress) ** 3));
-                if (progress < 1 && !reduceMotion.matches) frame = requestAnimationFrame(coast);
-            };
-            frame = requestAnimationFrame(coast);
+            settle();
         };
         ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => tape.addEventListener(type, endDrag));
     });
