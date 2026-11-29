@@ -1012,20 +1012,8 @@
         }
 
         @media (max-width: 600px) {
-            .container {
-                padding: 0;
-            }
-
-            .masthead,
             .footer {
-                padding: 24px;
-            }
-
-            .masthead-right {
-                width: 100%;
-                justify-content: flex-start;
-                gap: 10px;
-                flex-wrap: wrap;
+                padding: 24px 0;
             }
 
             .app-showcase {
@@ -1044,40 +1032,6 @@
             .app-gallery .featured {
                 flex: 0 0 84%;
                 scroll-snap-align: center;
-            }
-
-            nav {
-                display: flex;
-                gap: 8px;
-                align-items: center;
-                width: 100%;
-                overflow-x: auto;
-                -webkit-overflow-scrolling: touch;
-                padding-bottom: 2px;
-            }
-
-            nav a {
-                padding: 10px 12px;
-                font-size: 13px;
-                background: var(--surface);
-                border-color: var(--surface-border);
-                color: var(--fg);
-                display: inline-flex;
-                align-items: center;
-                justify-content: center;
-                white-space: nowrap;
-                text-align: center;
-                flex: 0 0 auto;
-            }
-
-            .mode-toggle {
-                margin-left: auto;
-            }
-
-            .hero {
-                margin: 0;
-                border-radius: 0;
-                padding: 48px 24px;
             }
 
             .coaches {
@@ -1247,6 +1201,56 @@
         .btn:hover { transform: translateY(-2px); }
         @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .motion-ready .reveal-on-scroll { opacity: 1; transform: none; transition: none; } .btn { transition: none; } .btn:hover { transform: none; } }
         @media (max-width: 700px) { .bootcamp-steps { grid-template-columns: 1fr; } .hero-intro .campaign-poster { transform: none; } }
+
+        @media (max-width: 880px) {
+            .masthead {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) auto;
+                align-items: center;
+                column-gap: 10px;
+                row-gap: 10px;
+                padding: 0;
+                margin-bottom: 14px;
+            }
+            .masthead-right { display: contents; }
+            .masthead .logo { grid-column: 1; grid-row: 1; }
+            .masthead .mode-toggle { grid-column: 2; grid-row: 1; white-space: nowrap; }
+            .masthead nav {
+                grid-column: 1 / -1;
+                grid-row: 2;
+                flex-wrap: wrap;
+                gap: 6px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .container { padding: 14px clamp(16px, 4.5vw, 24px) 24px; }
+            .masthead .logo { font-size: clamp(1rem, 5vw, 1.25rem); letter-spacing: .025em; }
+            .masthead .mode-toggle { min-height: 40px; padding: 6px 10px; gap: 6px; box-shadow: none; }
+            .masthead nav a {
+                display: inline-flex;
+                align-items: center;
+                min-height: 36px;
+                padding: 6px 8px;
+                font-size: .875rem;
+                background: var(--surface);
+                border-color: var(--surface-border);
+                color: var(--fg);
+            }
+            .colorways { padding: 10px 12px 12px; margin-bottom: 14px; }
+            .colorways-head { margin-bottom: 8px; }
+            .colorway-list { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 5px; }
+            .colorway-button { width: 100%; max-width: 38px; height: auto; aspect-ratio: 1; justify-self: center; }
+            .hero { padding: clamp(16px, 4.6vw, 24px); border-radius: 18px; }
+            .hero-intro { padding: 4px 0 24px; gap: 24px; }
+            .hero-intro .title { font-size: clamp(2rem, 10vw, 2.875rem); }
+            .hero-intro .subtitle { margin-top: 0; }
+            .hero-kicker { margin-bottom: 12px; }
+        }
+
+        @media (max-width: 375px) {
+            .colorway-list { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+        }
     </style>
 
 </head>
@@ -1258,8 +1262,8 @@
                 <nav aria-label="Site navigation">
                     <a href="#bootcamp">VST Bootcamp</a>
                     <a href="#vst-school">VST School</a>
-                    <a href="faq.html">FAQ</a>
                     <a href="scream-center.html">Scream Center</a>
+                    <a href="faq.html">FAQ</a>
                     <a href="#coaches">Coaches</a>
                     <a href="shop.html">Shop</a>
                     <a href="song-mapper/">Song Mapper</a>
