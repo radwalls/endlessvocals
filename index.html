@@ -1204,6 +1204,7 @@
             display: flex;
             align-items: stretch;
             overflow: hidden;
+            overflow: clip;
             max-width: min(100%, 52rem);
             margin: 0 0 14px;
             border-block: 1px solid var(--surface-border);
@@ -1225,15 +1226,19 @@
             flex: 1;
             min-width: 0;
             overflow: hidden;
+            overflow: clip;
             mask-image: linear-gradient(to right, #000 calc(100% - 16px), transparent);
         }
-        .section-tape__track { display: flex; width: max-content; color: var(--muted); white-space: nowrap; }
-        .section-tape__track span { padding: 8px 12px; }
-        .section-tape__track span + span { border-inline-start: 1px solid var(--surface-border); }
+        .section-tape__track, .section-tape__cycle { display: flex; width: max-content; color: var(--muted); white-space: nowrap; }
+        .section-tape__track { transform: translateX(var(--tape-position, 0px)); }
+        .section-tape__track span { padding: 8px 12px; border-inline-end: 1px solid var(--surface-border); }
+        .section-tape.is-draggable, .section-tape.is-draggable .section-tape__window { touch-action: pan-y pinch-zoom; }
+        .section-tape.is-draggable { user-select: none; cursor: grab; }
+        .section-tape.is-dragging { cursor: grabbing; }
 
         @media (prefers-reduced-motion: no-preference) {
             .section-tape.is-running .section-tape__track { animation: tape-feed 4s cubic-bezier(.22,.7,.25,1) both; }
-            @keyframes tape-feed { from { transform: translateX(-22%); } to { transform: translateX(0); } }
+            @keyframes tape-feed { from { transform: translateX(-140px); } to { transform: translateX(0); } }
         }
 
         .btn { transition: transform .25s ease, box-shadow .25s ease, background-color .25s ease; }
@@ -1349,7 +1354,7 @@
                 <div class="section-tape" aria-hidden="true">
                     <span class="section-tape__label">VST Bootcamp</span>
                     <div class="section-tape__window"><div class="section-tape__track">
-                        <span>Warm-up</span><span>ISO exercises</span><span>Song work</span><span>Build a routine</span><span>Warm-up</span><span>ISO exercises</span><span>Song work</span><span>Build a routine</span>
+                        <div class="section-tape__cycle"><span>Warm-up</span><span>ISO exercises</span><span>Song work</span><span>Build a routine</span></div>
                     </div></div>
                 </div>
                 <h2 id="bootcamp-title">Build your VST routine.</h2>
@@ -1379,7 +1384,7 @@
                 <div class="section-tape" aria-hidden="true">
                     <span class="section-tape__label">Coach Ryan</span>
                     <div class="section-tape__window"><div class="section-tape__track">
-                        <span>Tuned XD</span><span>Jaime Vendera</span><span>The ISO Method</span><span>Vocal Strength Trainer</span><span>Tuned XD</span><span>Jaime Vendera</span><span>The ISO Method</span><span>Vocal Strength Trainer</span>
+                        <div class="section-tape__cycle"><span>Tuned XD</span><span>Jaime Vendera</span><span>The ISO Method</span><span>Vocal Strength Trainer</span></div>
                     </div></div>
                 </div>
                 <h2 id="vst-story-title">How VST began.</h2>
@@ -1394,7 +1399,7 @@
                 <div class="section-tape" aria-hidden="true">
                     <span class="section-tape__label">Inside VST</span>
                     <div class="section-tape__window"><div class="section-tape__track">
-                        <span>Live tuner</span><span>Scale Generator</span><span>Build My Session</span><span>Practice Log</span><span>Live tuner</span><span>Scale Generator</span><span>Build My Session</span><span>Practice Log</span>
+                        <div class="section-tape__cycle"><span>Live tuner</span><span>Scale Generator</span><span>Build My Session</span><span>Practice Log</span></div>
                     </div></div>
                 </div>
                 <h2 id="app-showcase-title">Inside Vocal Strength Trainer.</h2>
@@ -1566,9 +1571,68 @@
         applyColorway(savedColorway || randomColorway);
         document.getElementById('colorways').hidden = false;
     }
+    const sectionTapes = document.querySelectorAll('.section-tape');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if ('PointerEvent' in window) sectionTapes.forEach(tape => {
+        const track = tape.querySelector('.section-tape__track');
+        const cycle = track.firstElementChild;
+        track.append(cycle.cloneNode(true), cycle.cloneNode(true));
+        tape.classList.add('is-draggable');
+
+        let drag, frame, position = 0;
+        const paint = value => {
+            const width = cycle.getBoundingClientRect().width;
+            if (!width) return;
+            position = ((value % width) + width) % width;
+            track.style.setProperty('--tape-position', `${position ? position - width : 0}px`);
+        };
+        tape.addEventListener('pointerdown', event => {
+            if (!event.isPrimary || event.button !== 0) return;
+            cancelAnimationFrame(frame);
+            drag = { id: event.pointerId, x: event.clientX, y: event.clientY, lastX: event.clientX, time: event.timeStamp, speed: 0, active: false };
+            tape.setPointerCapture(event.pointerId);
+        });
+        tape.addEventListener('pointermove', event => {
+            if (drag?.id !== event.pointerId) return;
+            const dx = event.clientX - drag.x;
+            const dy = event.clientY - drag.y;
+            if (!drag.active) {
+                if (Math.abs(dy) >= 7 && Math.abs(dy) >= Math.abs(dx)) { drag = null; return; }
+                if (Math.abs(dx) < 7) return;
+                const transform = getComputedStyle(track).transform;
+                drag.base = transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m41;
+                drag.active = true;
+                tape.classList.remove('is-running');
+                tape.classList.add('has-interacted', 'is-dragging');
+            }
+            drag.speed = (event.clientX - drag.lastX) / Math.max(1, event.timeStamp - drag.time);
+            drag.lastX = event.clientX;
+            drag.time = event.timeStamp;
+            paint(drag.base + dx);
+        });
+        const endDrag = event => {
+            if (drag?.id !== event.pointerId) return;
+            const motion = drag;
+            drag = null;
+            tape.classList.remove('is-dragging');
+            if (!motion.active || event.type !== 'pointerup' || reduceMotion.matches || event.timeStamp - motion.time > 80) return;
+            const speed = Math.max(-1.4, Math.min(1.4, motion.speed));
+            const base = position;
+            let start;
+            const coast = time => {
+                start ??= time;
+                const progress = Math.min((time - start) / 380, 1);
+                paint(base + speed * 125 * (1 - (1 - progress) ** 3));
+                if (progress < 1 && !reduceMotion.matches) frame = requestAnimationFrame(coast);
+            };
+            frame = requestAnimationFrame(coast);
+        };
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => tape.addEventListener(type, endDrag));
+    });
+
     // Progressive enhancement: the content stays visible without JavaScript,
     // IntersectionObserver, or when reduced motion is requested.
-    if ('IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if ('IntersectionObserver' in window && !reduceMotion.matches) {
         const sections = document.querySelectorAll('.bootcamp-preview, .school-preview, .vst-story, .thank-you-card, .clinic-progress, .video-section, .program-grid, .app-showcase, .coaches');
         const observer = new IntersectionObserver((entries, activeObserver) => {
             entries.forEach(entry => {
@@ -1582,11 +1646,11 @@
         const tapeObserver = new IntersectionObserver((entries, activeObserver) => {
             entries.forEach(entry => {
                 if (!entry.isIntersecting) return;
-                entry.target.classList.add('is-running');
+                if (!entry.target.classList.contains('has-interacted')) entry.target.classList.add('is-running');
                 activeObserver.unobserve(entry.target);
             });
         }, { threshold: 0.5 });
-        document.querySelectorAll('.section-tape').forEach(tape => tapeObserver.observe(tape));
+        sectionTapes.forEach(tape => tapeObserver.observe(tape));
         document.documentElement.classList.add('motion-ready');
     }
     const yearEl = document.getElementById('year');
