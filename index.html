@@ -238,21 +238,24 @@
             max-width: 60ch
         }
 
-        .hero-kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 14px;
-            border-radius: 999px;
+        .hero-kicker,
+        .coach-card .role {
+            display: block;
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 8px;
             border: 1px solid var(--surface-border);
             background: var(--surface);
             color: var(--accent);
-            font-size: 13px;
+            font-size: .875rem;
             font-weight: 700;
-            letter-spacing: .7px;
+            line-height: 1.4;
+            letter-spacing: .08em;
+            text-align: center;
             text-transform: uppercase;
-            margin-bottom: 16px;
         }
+
+        .hero-kicker { margin-bottom: 16px; }
 
         .cta-row {
             display: flex;
@@ -753,14 +756,6 @@
             .coach-card h3 {
                 margin: 0;
                 font-size: 20px;
-            }
-
-            .coach-card .role {
-                font-weight: 600;
-                color: var(--accent);
-                text-transform: uppercase;
-                font-size: 12px;
-                letter-spacing: 1px;
             }
 
             .coach-card p {
