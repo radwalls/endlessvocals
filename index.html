@@ -76,6 +76,8 @@
             scroll-behavior: smooth;
             transition: background .3s ease, color .3s ease;
             overflow-x: hidden;
+            /* Keep scrolling and pinch zoom; opt out of double-tap zoom. */
+            touch-action: manipulation;
         }
 
         a {
