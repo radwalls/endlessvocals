@@ -1122,6 +1122,15 @@
         .bootcamp-preview h2 { font-size: clamp(30px, 4vw, 50px); letter-spacing: -.04em; line-height: 1.08; max-width: 18ch; margin: 10px 0 16px; }
         .bootcamp-preview > p { max-width: 65ch; color: var(--muted); line-height: 1.7; }
         .bootcamp-note { font-size: 14px; }
+        .bootcamp-schedule { margin-top: 32px; scroll-margin-top: 24px; }
+        .bootcamp-schedule h3 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 28px); }
+        .schedule-timezone { margin: 0 0 16px; color: var(--muted); font-size: .875rem; }
+        .bootcamp-dates { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 0; margin: 0; list-style: none; }
+        .bootcamp-dates li { padding: 15px 16px; border: 1px solid var(--surface-border); border-radius: 10px; background: var(--surface); }
+        .bootcamp-dates time { display: block; margin-bottom: 6px; color: var(--accent); font-size: .875rem; font-weight: 700; }
+        .bootcamp-dates h4 { margin: 0; font-size: 1rem; }
+        .bootcamp-dates p { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
+        @media (max-width: 700px) { .bootcamp-dates { grid-template-columns: minmax(0, 1fr); } }
         .membership-label { display: inline-block; margin: 28px 0 0; color: var(--accent); font-weight: 800; font-size: 14px; letter-spacing: .11em; text-transform: uppercase; }
         .training-note { max-width: 62ch; margin: 24px auto; color: var(--muted); font-size: 1rem; line-height: 1.6; text-align: center; }
         .training-note a { color: var(--fg); text-decoration: underline; text-underline-offset: .18em; }
@@ -1356,7 +1365,33 @@
                     <a class="btn btn-primary" href="https://ko-fi.com/EndlessVocals" target="_blank" rel="noopener">Join on Ko-fi</a>
                     <a class="btn btn-secondary" href="https://discord.gg/eQMNpUA687" target="_blank" rel="noopener">Enter the Discord</a>
                 </div>
-                <p class="bootcamp-note">Dates and the full bootcamp schedule will be shared when confirmed. See Ko-fi for current membership pricing.</p>
+                <div class="bootcamp-schedule" id="bootcamp-schedule" aria-labelledby="bootcamp-schedule-title">
+                    <h3 id="bootcamp-schedule-title">Live bootcamp schedule</h3>
+                    <p class="schedule-timezone" id="schedule-timezone">On Discord. Dates and times are shown in Pacific time.</p>
+                    <ol class="bootcamp-dates" role="list">
+                        <li>
+                            <time datetime="2026-12-02T02:00:00Z">Tue, Dec 1, 2026 at 6:00 p.m. Pacific</time>
+                            <h4>Build your first VST session</h4>
+                            <p>Get set up, find a comfortable starting range, and save a short routine.</p>
+                        </li>
+                        <li>
+                            <time datetime="2026-12-05T18:00:00Z">Sat, Dec 5, 2026 at 10:00 a.m. Pacific</time>
+                            <h4>Make the exercises fit your voice</h4>
+                            <p>Work through the warm-up and ISO exercises, then adjust the range and tempo.</p>
+                        </li>
+                        <li>
+                            <time datetime="2026-12-16T02:00:00Z">Tue, Dec 15, 2026 at 6:00 p.m. Pacific</time>
+                            <h4>Take it into a song</h4>
+                            <p>Work on a tough phrase in the Songs tab and record a take to revisit after the break.</p>
+                        </li>
+                        <li>
+                            <time datetime="2027-01-06T02:00:00Z">Tue, Jan 5, 2027 at 6:00 p.m. Pacific</time>
+                            <h4>Settle on a weekly routine</h4>
+                            <p>Compare your takes, bring a question, and adjust your saved session for the weeks ahead.</p>
+                        </li>
+                    </ol>
+                </div>
+                <p class="bootcamp-note">See Ko-fi for current membership pricing.</p>
             </section>
 
             <section class="vst-story" aria-labelledby="vst-story-title">
@@ -1505,6 +1540,18 @@
     }
 
     const body = document.body;
+    const scheduleTimezone = document.getElementById('schedule-timezone');
+    if (scheduleTimezone && typeof Intl !== 'undefined') {
+        const localSessionTime = new Intl.DateTimeFormat(undefined, {
+            weekday: 'short', month: 'short', day: 'numeric', year: 'numeric',
+            hour: 'numeric', minute: '2-digit', timeZoneName: 'short'
+        });
+        document.querySelectorAll('.bootcamp-dates time[datetime]').forEach(time => {
+            const date = new Date(time.dateTime);
+            if (!Number.isNaN(date.getTime())) time.textContent = localSessionTime.format(date);
+        });
+        scheduleTimezone.textContent = 'On Discord. Dates and times are shown in your timezone.';
+    }
     // Values match AppAccentChoice in the app. A visit starts with a random
     // color, while an explicit choice lasts through that browser session.
     const vstColorways = [
